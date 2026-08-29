@@ -1,0 +1,58 @@
+{# @var field \justinholtweb\kody\fields\CodeField #}
+{# @var value \justinholtweb\kody\models\Code #}
+{% import "_includes/forms" as forms %}
+{% import "codeeditor/codeEditor" as codeEditor %}
+
+{% set sourceId = id ~ '-source' %}
+{% set selectId = id ~ '-language' %}
+
+<div class="kody-field" data-kody-field>
+    {% if field.isLanguageChoosable() %}
+        <div class="kody-field-toolbar">
+            <label class="kody-field-toolbar-label" for="{{ selectId }}">{{ 'Language'|t('kody') }}</label>
+            {{ forms.select({
+                id: selectId,
+                name: name ~ '[language]',
+                options: languageOptions,
+                value: language.id,
+                class: 'kody-language-select',
+            }) }}
+        </div>
+    {% else %}
+        {{ forms.hidden({ name: name ~ '[language]', value: language.id }) }}
+    {% endif %}
+
+    {{ forms.textarea({
+        id: sourceId,
+        name: name ~ '[code]',
+        value: value.code,
+        rows: field.minRows,
+        class: 'kody-source',
+        describedBy: describedBy ?? null,
+    }) }}
+
+    {{ codeEditor.includeJs(sourceId, editorFieldType, monacoOptions, codeEditorOptions) }}
+</div>
+
+{% if field.isLanguageChoosable() %}
+    {# The Monaco language has to follow the select, or the field says "CSS" and colours Twig. #}
+    {% js %}
+        (function() {
+            var select = document.getElementById('{{ selectId|namespaceInputId }}');
+            var editorId = '{{ sourceId|namespaceInputId }}';
+            var monacoFor = {{ monacoMap|json_encode|raw }};
+
+            if (!select) {
+                return;
+            }
+
+            select.addEventListener('change', function() {
+                var editor = (window.monacoEditorInstances || {})[editorId];
+
+                if (editor && typeof window.setMonacoEditorLanguage === 'function') {
+                    window.setMonacoEditorLanguage(editor, monacoFor[select.value] || 'plaintext', editorId);
+                }
+            });
+        })();
+    {% endjs %}
+{% endif %}

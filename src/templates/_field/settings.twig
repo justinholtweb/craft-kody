@@ -1,0 +1,227 @@
+{# @var field \justinholtweb\kody\fields\CodeField #}
+{% import "_includes/forms" as forms %}
+
+{{ forms.selectField({
+    label: 'Language'|t('kody'),
+    instructions: 'Whether this field is for one language, or the author picks per entry.'|t('kody'),
+    id: 'languageMode',
+    name: 'languageMode',
+    options: [
+        { label: 'Always the same language'|t('kody'), value: 'fixed' },
+        { label: 'The author chooses'|t('kody'), value: 'choose' },
+    ],
+    value: field.languageMode,
+    toggle: true,
+    targetPrefix: 'kody-mode-',
+}) }}
+
+{{ forms.selectField({
+    label: 'Which language'|t('kody'),
+    instructions: 'When the author chooses, this is the language a new value starts on.'|t('kody'),
+    id: 'language',
+    name: 'language',
+    options: languageOptions,
+    value: field.language,
+}) }}
+
+<div id="kody-mode-choose" class="{{ field.languageMode == 'choose' ? '' : 'hidden' }}">
+    {{ forms.multiselectField({
+        label: 'Languages the author may choose'|t('kody'),
+        instructions: 'Leave everything deselected to offer all {count} of them.'|t('kody', { count: allLanguages|length }),
+        id: 'allowedLanguages',
+        name: 'allowedLanguages',
+        options: languageOptions,
+        values: field.allowedLanguages,
+        class: 'kody-language-multiselect',
+    }) }}
+</div>
+
+<hr>
+
+{{ forms.textareaField({
+    label: 'Default value'|t('kody'),
+    instructions: 'Code a new entry starts with.'|t('kody'),
+    id: 'defaultValue',
+    name: 'defaultValue',
+    value: field.defaultValue,
+    rows: 4,
+    class: 'code',
+}) }}
+
+{{ forms.textField({
+    label: 'Placeholder'|t('kody'),
+    instructions: 'Shown in an empty field.'|t('kody'),
+    id: 'placeholder',
+    name: 'placeholder',
+    value: field.placeholder,
+}) }}
+
+<hr>
+
+<h2>{{ 'Editor'|t('kody') }}</h2>
+
+{{ forms.textField({
+    label: 'Minimum height'|t('kody'),
+    instructions: 'How many lines tall the editor is before it grows to fit its content.'|t('kody'),
+    id: 'minRows',
+    name: 'minRows',
+    value: field.minRows,
+    size: 4,
+    type: 'number',
+    min: 1,
+    max: 200,
+}) }}
+
+{{ forms.textField({
+    label: 'Maximum height'|t('kody'),
+    instructions: 'How tall the editor grows before it starts scrolling, in lines. Use 0 to let it grow without limit.'|t('kody'),
+    id: 'maxRows',
+    name: 'maxRows',
+    value: field.maxRows,
+    size: 4,
+    type: 'number',
+    min: 0,
+}) }}
+
+{{ forms.selectField({
+    label: 'Theme'|t('kody'),
+    id: 'editorTheme',
+    name: 'editorTheme',
+    options: [
+        { label: 'Follow the operating system'|t('kody'), value: 'auto' },
+        { label: 'Light'|t('kody'), value: 'vs' },
+        { label: 'Dark'|t('kody'), value: 'vs-dark' },
+    ],
+    value: field.editorTheme,
+}) }}
+
+{{ forms.textField({
+    label: 'Font size'|t('kody'),
+    id: 'fontSize',
+    name: 'fontSize',
+    value: field.fontSize,
+    size: 4,
+    type: 'number',
+    min: 8,
+    max: 32,
+}) }}
+
+{{ forms.lightswitchField({
+    label: 'Line numbers'|t('kody'),
+    id: 'lineNumbers',
+    name: 'lineNumbers',
+    on: field.lineNumbers,
+}) }}
+
+{{ forms.lightswitchField({
+    label: 'Word wrap'|t('kody'),
+    id: 'wordWrap',
+    name: 'wordWrap',
+    on: field.wordWrap,
+}) }}
+
+{{ forms.lightswitchField({
+    label: 'Minimap'|t('kody'),
+    instructions: 'The miniature overview down the right edge. Worth having on a long file, in the way on a short one.'|t('kody'),
+    id: 'minimap',
+    name: 'minimap',
+    on: field.minimap,
+}) }}
+
+{{ forms.lightswitchField({
+    label: 'Twig and Craft API autocomplete'|t('kody'),
+    instructions: 'Only ever offered on Twig fields — a CSS field has nothing to do with `craft.entries`.'|t('kody'),
+    id: 'autocomplete',
+    name: 'autocomplete',
+    on: field.autocomplete,
+}) }}
+
+<hr>
+
+<h2>{{ 'Validation'|t('kody') }}</h2>
+
+{{ forms.lightswitchField({
+    label: 'Refuse code that does not parse'|t('kody'),
+    instructions: 'Applies to Twig and JSON, where “does not parse” is a fact. Every other language saves as typed.'|t('kody'),
+    id: 'validateSyntax',
+    name: 'validateSyntax',
+    on: field.validateSyntax,
+}) }}
+
+{{ forms.textField({
+    label: 'Character limit'|t('kody'),
+    instructions: 'Leave at 0 for no limit.'|t('kody'),
+    id: 'maxLength',
+    name: 'maxLength',
+    value: field.maxLength,
+    size: 6,
+    type: 'number',
+    min: 0,
+}) }}
+
+{{ forms.lightswitchField({
+    label: 'Allow Twig rendering'|t('kody'),
+    instructions: 'Lets templates call `.eval()` to run this field’s contents as Twig. Anyone who can edit this field can then run Twig on your site. Also needs turning on in Kody’s plugin settings.'|t('kody'),
+    warning: field.allowTwigRendering ? 'Code in this field will be executed if a template calls .eval().'|t('kody') : null,
+    id: 'allowTwigRendering',
+    name: 'allowTwigRendering',
+    on: field.allowTwigRendering,
+}) }}
+
+<hr>
+
+<h2>{{ 'Front end'|t('kody') }}</h2>
+
+<p class="light">
+    {{ 'Defaults for `.render()`. A template can override any of them per block.'|t('kody') }}
+</p>
+
+{{ forms.lightswitchField({
+    label: 'Line numbers'|t('kody'),
+    id: 'renderLineNumbers',
+    name: 'renderLineNumbers',
+    on: field.renderLineNumbers,
+}) }}
+
+{{ forms.lightswitchField({
+    label: 'Copy button'|t('kody'),
+    id: 'renderCopyButton',
+    name: 'renderCopyButton',
+    on: field.renderCopyButton,
+}) }}
+
+{{ forms.lightswitchField({
+    label: 'Show the language'|t('kody'),
+    id: 'renderShowLanguage',
+    name: 'renderShowLanguage',
+    on: field.renderShowLanguage,
+}) }}
+
+{{ forms.lightswitchField({
+    label: 'Wrap long lines'|t('kody'),
+    instructions: 'Off, long lines scroll sideways inside the block.'|t('kody'),
+    id: 'renderWrap',
+    name: 'renderWrap',
+    on: field.renderWrap,
+}) }}
+
+{{ forms.textField({
+    label: 'Tab width'|t('kody'),
+    id: 'renderTabSize',
+    name: 'renderTabSize',
+    value: field.renderTabSize,
+    size: 4,
+    type: 'number',
+    min: 1,
+    max: 16,
+}) }}
+
+{{ forms.textField({
+    label: 'Maximum height'|t('kody'),
+    instructions: 'A CSS length, e.g. `30rem`. Taller blocks scroll. Leave empty for no limit.'|t('kody'),
+    id: 'renderMaxHeight',
+    name: 'renderMaxHeight',
+    value: field.renderMaxHeight,
+    size: 10,
+    placeholder: '30rem',
+}) }}

@@ -1,0 +1,233 @@
+{% import "_includes/forms.twig" as forms %}
+
+{#
+    Kody's settings.
+
+    Split by the two halves of the plugin: what an author sees while typing code, and what a
+    visitor sees on the page. The last section is the one worth reading before changing.
+#}
+
+<h2>{{ 'The editor'|t('kody') }}</h2>
+
+{{ forms.selectField({
+    label: 'Default language'|t('kody'),
+    instructions: 'The language a newly added Kody field starts on.'|t('kody'),
+    id: 'defaultLanguage',
+    name: 'defaultLanguage',
+    options: languageOptions,
+    value: settings.defaultLanguage,
+}) }}
+
+{{ forms.selectField({
+    label: 'Theme'|t('kody'),
+    instructions: 'Individual fields can override this.'|t('kody'),
+    id: 'editorTheme',
+    name: 'editorTheme',
+    options: [
+        { label: 'Follow the operating system'|t('kody'), value: 'auto' },
+        { label: 'Light'|t('kody'), value: 'vs' },
+        { label: 'Dark'|t('kody'), value: 'vs-dark' },
+    ],
+    value: settings.editorTheme,
+}) }}
+
+{{ forms.textField({
+    label: 'Font size'|t('kody'),
+    id: 'editorFontSize',
+    name: 'editorFontSize',
+    value: settings.editorFontSize,
+    type: 'number',
+    size: 4,
+    min: 8,
+    max: 32,
+}) }}
+
+{{ forms.textField({
+    label: 'Default minimum height'|t('kody'),
+    instructions: 'In lines.'|t('kody'),
+    id: 'editorMinRows',
+    name: 'editorMinRows',
+    value: settings.editorMinRows,
+    type: 'number',
+    size: 4,
+    min: 1,
+}) }}
+
+{{ forms.textField({
+    label: 'Default maximum height'|t('kody'),
+    instructions: 'In lines. A field that grows without limit turns a thousand-line stylesheet into a thousand-line page, and puts the Save button a very long way from the top of it. Use 0 to allow it anyway.'|t('kody'),
+    id: 'editorMaxRows',
+    name: 'editorMaxRows',
+    value: settings.editorMaxRows,
+    type: 'number',
+    size: 4,
+    min: 0,
+}) }}
+
+{{ forms.lightswitchField({
+    label: 'Line numbers'|t('kody'),
+    id: 'editorLineNumbers',
+    name: 'editorLineNumbers',
+    on: settings.editorLineNumbers,
+}) }}
+
+{{ forms.lightswitchField({
+    label: 'Word wrap'|t('kody'),
+    id: 'editorWordWrap',
+    name: 'editorWordWrap',
+    on: settings.editorWordWrap,
+}) }}
+
+{{ forms.lightswitchField({
+    label: 'Minimap'|t('kody'),
+    id: 'editorMinimap',
+    name: 'editorMinimap',
+    on: settings.editorMinimap,
+}) }}
+
+{{ forms.lightswitchField({
+    label: 'Twig and Craft API autocomplete'|t('kody'),
+    instructions: 'The master switch for autocomplete. It is only ever offered on Twig fields — building the Craft API completion list is not free, and it has nothing to say about CSS.'|t('kody'),
+    id: 'autocomplete',
+    name: 'autocomplete',
+    on: settings.autocomplete,
+}) }}
+
+<hr>
+
+<h2>{{ 'On the page'|t('kody') }}</h2>
+
+<p class="light">
+    {{ 'Kody highlights code on the server, so the browser downloads no highlighter and runs no highlighting pass. These are the defaults for `.render()`; every field and every template can override them.'|t('kody') }}
+</p>
+
+{{ forms.lightswitchField({
+    label: 'Include Kody’s stylesheet'|t('kody'),
+    instructions: 'Turn this off to style the output entirely yourself. The markup and its class names stay exactly the same either way.'|t('kody'),
+    id: 'registerFrontendAssets',
+    name: 'registerFrontendAssets',
+    on: settings.registerFrontendAssets,
+}) }}
+
+{{ forms.selectField({
+    label: 'Colour scheme'|t('kody'),
+    id: 'renderTheme',
+    name: 'renderTheme',
+    options: [
+        { label: 'Follow the visitor’s preference'|t('kody'), value: 'auto' },
+        { label: 'Always light'|t('kody'), value: 'light' },
+        { label: 'Always dark'|t('kody'), value: 'dark' },
+    ],
+    value: settings.renderTheme,
+}) }}
+
+{{ forms.lightswitchField({
+    label: 'Line numbers'|t('kody'),
+    instructions: 'Drawn with CSS counters, so they are never part of what a visitor copies.'|t('kody'),
+    id: 'renderLineNumbers',
+    name: 'renderLineNumbers',
+    on: settings.renderLineNumbers,
+}) }}
+
+{{ forms.lightswitchField({
+    label: 'Copy button'|t('kody'),
+    instructions: 'The only JavaScript Kody puts on the front end, and only on pages that render one.'|t('kody'),
+    id: 'renderCopyButton',
+    name: 'renderCopyButton',
+    on: settings.renderCopyButton,
+}) }}
+
+{{ forms.lightswitchField({
+    label: 'Show the language'|t('kody'),
+    id: 'renderShowLanguage',
+    name: 'renderShowLanguage',
+    on: settings.renderShowLanguage,
+}) }}
+
+{{ forms.lightswitchField({
+    label: 'Wrap long lines'|t('kody'),
+    id: 'renderWrap',
+    name: 'renderWrap',
+    on: settings.renderWrap,
+}) }}
+
+{{ forms.lightswitchField({
+    label: 'Strip shared indentation'|t('kody'),
+    instructions: 'Code pasted out of a file carries the indentation it had in that file. Nobody wants the whole block pushed twelve columns right.'|t('kody'),
+    id: 'renderDedent',
+    name: 'renderDedent',
+    on: settings.renderDedent,
+}) }}
+
+{{ forms.lightswitchField({
+    label: 'Trim blank leading and trailing lines'|t('kody'),
+    id: 'renderTrim',
+    name: 'renderTrim',
+    on: settings.renderTrim,
+}) }}
+
+{{ forms.textField({
+    label: 'Tab width'|t('kody'),
+    id: 'renderTabSize',
+    name: 'renderTabSize',
+    value: settings.renderTabSize,
+    type: 'number',
+    size: 4,
+    min: 1,
+    max: 16,
+}) }}
+
+{{ forms.textField({
+    label: 'Maximum height'|t('kody'),
+    instructions: 'A CSS length, e.g. `30rem`. Taller blocks scroll. Leave empty for no limit.'|t('kody'),
+    id: 'renderMaxHeight',
+    name: 'renderMaxHeight',
+    value: settings.renderMaxHeight,
+    size: 10,
+    placeholder: '30rem',
+}) }}
+
+<hr>
+
+<h2>{{ 'Caching'|t('kody') }}</h2>
+
+{{ forms.lightswitchField({
+    label: 'Cache highlighted code'|t('kody'),
+    instructions: 'Cached by content, so the same snippet on a thousand pages is highlighted once.'|t('kody'),
+    id: 'cacheHighlighting',
+    name: 'cacheHighlighting',
+    on: settings.cacheHighlighting,
+}) }}
+
+{{ forms.textField({
+    label: 'Cache duration'|t('kody'),
+    instructions: 'In seconds. Leave at 0 to use Craft’s default.'|t('kody'),
+    id: 'highlightCacheDuration',
+    name: 'highlightCacheDuration',
+    value: settings.highlightCacheDuration,
+    type: 'number',
+    size: 8,
+    min: 0,
+}) }}
+
+<hr>
+
+<h2>{{ 'Running code'|t('kody') }}</h2>
+
+{{ forms.lightswitchField({
+    label: 'Allow Twig rendering'|t('kody'),
+    instructions: 'Lets a template call `.eval()` on a Kody field to run its contents as a Twig template. Each field has to opt in as well.'|t('kody'),
+    warning: 'Code in a content field is written by whoever can edit that entry. Running it as Twig hands them everything Twig can reach. There are sites where that is exactly the point — this is how they say so.'|t('kody'),
+    id: 'allowTwigRendering',
+    name: 'allowTwigRendering',
+    on: settings.allowTwigRendering,
+}) }}
+
+<hr>
+
+<p class="light">
+    {{ 'Kody can highlight {count} languages on the front end, and edits {total} with full Monaco colouring.'|t('kody', {
+        count: highlightable|length,
+        total: languageOptions|filter(o => o.value is defined)|length,
+    }) }}
+</p>

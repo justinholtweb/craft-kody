@@ -1,0 +1,343 @@
+/*
+ * Kody — front-end code blocks.
+ *
+ * Everything here is static CSS. There is no highlighting pass in the browser, so there is no
+ * flash of unhighlighted code, and a page with JavaScript off looks identical.
+ *
+ * Two structural decisions worth knowing before editing this file:
+ *
+ * 1. Line numbers are `::before` content on each line, not text. Generated content is not part of
+ *    the selection, so a visitor who selects a block and copies it gets the code and not a column
+ *    of numbers down the left.
+ *
+ * 2. `.k-l` is *inline*, and the newlines between lines are real text in the markup. That is what
+ *    keeps `textContent` — which is what the copy button reads, and what a screen reader walks —
+ *    byte-identical to the source. The cost is that a highlighted line is a band around its text
+ *    rather than the full width of the block; the left border and the tinted gutter number are
+ *    what make it read as a whole line anyway.
+ */
+
+.kody,
+.kody-inline {
+    --kody-bg: #f7f7f6;
+    --kody-fg: #24292f;
+    --kody-border: #e2e2df;
+    --kody-muted: #6a737d;
+    --kody-gutter: #a7adb5;
+    --kody-line-hl: #fff3cd;
+    --kody-line-edge: #e0b53f;
+    --kody-btn-bg: #ffffff;
+
+    --kody-com: #6a737d;
+    --kody-str: #0a7d3f;
+    --kody-num: #b3592b;
+    --kody-kwd: #cf222e;
+    --kody-bln: #0550ae;
+    --kody-fun: #8250df;
+    --kody-cls: #953800;
+    --kody-var: #0f7b8a;
+    --kody-opr: #0550ae;
+    --kody-pun: #57606a;
+    --kody-tag: #116329;
+    --kody-atn: #0550ae;
+    --kody-atv: #0a3069;
+    --kody-sel: #116329;
+    --kody-prp: #0550ae;
+    --kody-del: #8250df;
+    --kody-flt: #953800;
+    --kody-mta: #6639ba;
+    --kody-esc: #b3592b;
+    --kody-url: #0969da;
+    --kody-hdr: #0550ae;
+    --kody-dfa-bg: #e6ffec;
+    --kody-dfa-fg: #0a7d3f;
+    --kody-dfr-bg: #ffebe9;
+    --kody-dfr-fg: #cf222e;
+
+    --kody-font: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+        "Liberation Mono", monospace;
+}
+
+.kody {
+    display: block;
+    margin: 1.5rem 0;
+    border: 1px solid var(--kody-border);
+    border-radius: 8px;
+    background: var(--kody-bg);
+    color: var(--kody-fg);
+    font-family: var(--kody-font);
+    font-size: 0.875rem;
+    line-height: 1.6;
+    position: relative;
+    overflow: hidden;
+}
+
+/* The dark palette, applied when the visitor prefers it and the block did not insist otherwise. */
+@media (prefers-color-scheme: dark) {
+    .kody--auto,
+    .kody-inline {
+        --kody-bg: #16181d;
+        --kody-fg: #d7dae0;
+        --kody-border: #2b3038;
+        --kody-muted: #8b949e;
+        --kody-gutter: #545c66;
+        --kody-line-hl: #2a2617;
+        --kody-line-edge: #9e7c1f;
+        --kody-btn-bg: #21262d;
+
+        --kody-com: #7c828d;
+        --kody-str: #8ddb8c;
+        --kody-num: #f0883e;
+        --kody-kwd: #ff7b72;
+        --kody-bln: #79c0ff;
+        --kody-fun: #d2a8ff;
+        --kody-cls: #ffa657;
+        --kody-var: #79d5c8;
+        --kody-opr: #79c0ff;
+        --kody-pun: #98a1ad;
+        --kody-tag: #7ee787;
+        --kody-atn: #79c0ff;
+        --kody-atv: #a5d6ff;
+        --kody-sel: #7ee787;
+        --kody-prp: #79c0ff;
+        --kody-del: #d2a8ff;
+        --kody-flt: #ffa657;
+        --kody-mta: #d2a8ff;
+        --kody-esc: #f0883e;
+        --kody-url: #79c0ff;
+        --kody-hdr: #79c0ff;
+        --kody-dfa-bg: #12261a;
+        --kody-dfa-fg: #8ddb8c;
+        --kody-dfr-bg: #2b1618;
+        --kody-dfr-fg: #ff7b72;
+    }
+}
+
+.kody--dark {
+    --kody-bg: #16181d;
+    --kody-fg: #d7dae0;
+    --kody-border: #2b3038;
+    --kody-muted: #8b949e;
+    --kody-gutter: #545c66;
+    --kody-line-hl: #2a2617;
+    --kody-line-edge: #9e7c1f;
+    --kody-btn-bg: #21262d;
+
+    --kody-com: #7c828d;
+    --kody-str: #8ddb8c;
+    --kody-num: #f0883e;
+    --kody-kwd: #ff7b72;
+    --kody-bln: #79c0ff;
+    --kody-fun: #d2a8ff;
+    --kody-cls: #ffa657;
+    --kody-var: #79d5c8;
+    --kody-opr: #79c0ff;
+    --kody-pun: #98a1ad;
+    --kody-tag: #7ee787;
+    --kody-atn: #79c0ff;
+    --kody-atv: #a5d6ff;
+    --kody-sel: #7ee787;
+    --kody-prp: #79c0ff;
+    --kody-del: #d2a8ff;
+    --kody-flt: #ffa657;
+    --kody-mta: #d2a8ff;
+    --kody-esc: #f0883e;
+    --kody-url: #79c0ff;
+    --kody-hdr: #79c0ff;
+    --kody-dfa-bg: #12261a;
+    --kody-dfa-fg: #8ddb8c;
+    --kody-dfr-bg: #2b1618;
+    --kody-dfr-fg: #ff7b72;
+}
+
+/* Caption
+   ========================================================================== */
+
+.kody-head {
+    display: flex;
+    align-items: center;
+    gap: 0.75em;
+    padding: 0.5em 0.9em;
+    border-bottom: 1px solid var(--kody-border);
+    color: var(--kody-muted);
+    font-size: 0.8125rem;
+}
+
+.kody-name {
+    font-weight: 600;
+    color: var(--kody-fg);
+}
+
+.kody-note {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.kody-lang {
+    margin-left: auto;
+    padding: 0.1em 0.5em;
+    border: 1px solid var(--kody-border);
+    border-radius: 999px;
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+}
+
+/* The code
+   ========================================================================== */
+
+.kody-pre {
+    margin: 0;
+    padding: 0.9em 1em;
+    overflow: auto;
+    background: none;
+    color: inherit;
+    font: inherit;
+    tab-size: 4;
+}
+
+.kody-pre:focus-visible {
+    outline: 2px solid var(--kody-url);
+    outline-offset: -2px;
+}
+
+.kody-code {
+    display: block;
+    background: none;
+    color: inherit;
+    font: inherit;
+    padding: 0;
+    border: 0;
+    counter-reset: kody-line;
+}
+
+.kody--wrap .kody-pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* Lines and numbers
+   ========================================================================== */
+
+.k-l {
+    counter-increment: kody-line;
+}
+
+.kody--numbered .k-l::before {
+    content: counter(kody-line);
+    display: inline-block;
+    width: 2.5em;
+    margin-right: 1em;
+    text-align: right;
+    color: var(--kody-gutter);
+    /* Numbers are decoration; nothing should announce them or select them. */
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.k-l-on {
+    background: var(--kody-line-hl);
+    box-shadow: -0.35em 0 0 var(--kody-line-hl), 0.35em 0 0 var(--kody-line-hl);
+    border-left: 2px solid var(--kody-line-edge);
+    padding-left: 0.35em;
+    margin-left: -0.35em;
+}
+
+.kody--numbered .k-l-on::before {
+    color: var(--kody-fg);
+}
+
+/* Tokens
+   ========================================================================== */
+
+.k-com { color: var(--kody-com); font-style: italic; }
+.k-str { color: var(--kody-str); }
+.k-num { color: var(--kody-num); }
+.k-kwd { color: var(--kody-kwd); }
+.k-bln { color: var(--kody-bln); }
+.k-fun { color: var(--kody-fun); }
+.k-cls { color: var(--kody-cls); }
+.k-var { color: var(--kody-var); }
+.k-opr { color: var(--kody-opr); }
+.k-pun { color: var(--kody-pun); }
+.k-tag { color: var(--kody-tag); }
+.k-atn { color: var(--kody-atn); }
+.k-atv { color: var(--kody-atv); }
+.k-sel { color: var(--kody-sel); }
+.k-prp { color: var(--kody-prp); }
+.k-del { color: var(--kody-del); }
+.k-flt { color: var(--kody-flt); }
+.k-mta { color: var(--kody-mta); }
+.k-esc { color: var(--kody-esc); }
+.k-url { color: var(--kody-url); text-decoration: underline; }
+.k-hdr { color: var(--kody-hdr); font-weight: 700; }
+.k-bld { font-weight: 700; }
+.k-ita { font-style: italic; }
+.k-cod { color: var(--kody-str); }
+
+.k-dfa { color: var(--kody-dfa-fg); background: var(--kody-dfa-bg); }
+.k-dfr { color: var(--kody-dfr-fg); background: var(--kody-dfr-bg); }
+
+/* A nested token keeps its own colour rather than inheriting its parent's, except for the
+   template delimiters, whose whole job is to tint the expression inside them. */
+.k-del .k-pun { color: var(--kody-del); }
+
+/* Copy button
+   ========================================================================== */
+
+.kody-copy {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    padding: 0.25em 0.65em;
+    border: 1px solid var(--kody-border);
+    border-radius: 6px;
+    background: var(--kody-btn-bg);
+    color: var(--kody-muted);
+    font: inherit;
+    font-size: 0.75rem;
+    line-height: 1.6;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 120ms ease-out, color 120ms ease-out;
+}
+
+.kody:hover .kody-copy,
+.kody:focus-within .kody-copy {
+    opacity: 1;
+}
+
+.kody-copy:hover,
+.kody-copy:focus-visible {
+    opacity: 1;
+    color: var(--kody-fg);
+}
+
+.kody-copy[data-copied] {
+    opacity: 1;
+    color: var(--kody-str);
+    border-color: var(--kody-str);
+}
+
+/* Inline code
+   ========================================================================== */
+
+.kody-inline {
+    padding: 0.15em 0.35em;
+    border-radius: 4px;
+    background: rgba(127, 127, 127, 0.14);
+    font-family: var(--kody-font, ui-monospace, monospace);
+    font-size: 0.9em;
+}
+
+/* Someone who has asked for less motion does not want a button fading in under their cursor. */
+@media (prefers-reduced-motion: reduce) {
+    .kody-copy {
+        transition: none;
+    }
+}
+
+/* A hidden button must stay hidden: the copy script is what reveals it. */
+.kody-copy[hidden] {
+    display: none;
+}

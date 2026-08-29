@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Plugin Store icon. Rounded tile in the plugin's accent, mark in #FEFEFE — the shape the rest of
+  the family uses, so a row of these in the Plugin Store reads as one shelf.
+
+  The mark is a pair of chevrons with a text caret standing between them. The chevrons alone would
+  be the generic "code" glyph every icon set already has; the caret is what makes it an *editor*,
+  and it is the part that survives at 32px because it is the only vertical mass in the middle of
+  the tile.
+
+  Chevrons are strokes rather than filled paths on purpose. A filled chevron has to carry its own
+  thickness in the geometry, and the inner and outer corners then need different radii to look
+  even; a round-joined stroke gets both for free and stays exactly as heavy as the caret beside it.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" role="img" aria-label="Kody">
+  <!-- Rounded tile: 22.44% radius, matching the rest of the family -->
+  <rect x="0" y="0" width="100" height="100" rx="22.44" fill="#0F8A5F"/>
+
+  <!-- Chevrons -->
+  <g fill="none" stroke="#FEFEFE" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="37,31 23,50 37,69"/>
+    <polyline points="63,31 77,50 63,69"/>
+  </g>
+
+  <!-- The caret -->
+  <rect x="46" y="27" width="8" height="46" rx="4" fill="#FEFEFE"/>
+</svg>

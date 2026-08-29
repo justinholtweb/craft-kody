@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Control panel nav icon: the mark alone, no tile, inheriting Craft's own colour. -->
+  <g fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="37,31 23,50 37,69"/>
+    <polyline points="63,31 77,50 63,69"/>
+  </g>
+  <rect x="46" y="27" width="8" height="46" rx="4"/>
+</svg>

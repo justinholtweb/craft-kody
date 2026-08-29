@@ -1,0 +1,72 @@
+/*
+ * Kody — control-panel field styling.
+ *
+ * The editor itself is Monaco, and the CodeEditor library brings its stylesheet. This adds only
+ * what makes a Monaco instance look like a Craft field rather than an editor dropped into a page:
+ * a border that matches Craft's inputs, the language selector above it, and a focus ring.
+ */
+
+.kody-field {
+    position: relative;
+}
+
+.kody-field-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 6px;
+}
+
+.kody-field-toolbar-label {
+    color: var(--medium-text-color, #606d7b);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.kody-field .kody-editor {
+    border: 1px solid var(--hairline-color, rgba(51, 64, 77, 0.1));
+    border-radius: var(--small-border-radius, 3px);
+    padding: 6px 0;
+    background: var(--gray-050, #f9f9f9);
+    box-sizing: border-box;
+}
+
+.kody-field .kody-editor:focus-within {
+    border-color: var(--link-color, #0b69a3);
+    box-shadow: 0 0 0 1px var(--link-color, #0b69a3);
+}
+
+/* Monaco's own placeholder element, positioned inside our padded wrapper. */
+.kody-field .monaco-placeholder {
+    color: var(--light-text-color, #9aa5b1);
+    pointer-events: none;
+}
+
+/* The plain textarea Monaco replaces. Hidden by the library, but if the editor script ever fails
+   to run, this keeps the field usable instead of invisible. */
+.kody-field .kody-source {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* A field value shown read-only — on a revision, or in a static field layout. */
+.kody-static {
+    margin: 0;
+    max-height: 30rem;
+    overflow: auto;
+}
+
+/* The one-line summary in an element index column. */
+.kody-preview {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    color: var(--medium-text-color, #606d7b);
+    white-space: nowrap;
+}
+
+/* The multi-select of allowed languages is long; give it room without taking over the page. */
+.kody-language-multiselect {
+    max-height: 18rem;
+}

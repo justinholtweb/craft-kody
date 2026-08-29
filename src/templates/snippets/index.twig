@@ -1,0 +1,12 @@
+{% extends "_layouts/elementindex" %}
+
+{% set title = 'Snippets'|t('kody') %}
+{% set elementType = 'justinholtweb\\kody\\elements\\Snippet' %}
+
+{% block actionButton %}
+    {% if canManage %}
+        <a href="{{ url('kody/snippets/new') }}" class="btn submit add icon">
+            {{ 'New snippet'|t('kody') }}
+        </a>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,67 @@
+{# Temporary preview page for the Kody front-end output. #}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kody preview</title>
+<style>
+  body { font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+         max-width: 60rem; margin: 0 auto; padding: 2rem 1.5rem 6rem; color: #1b1f24; background: #fff; }
+  h2 { margin-top: 2.5rem; font-size: 1rem; text-transform: uppercase; letter-spacing: .06em; color: #6a737d; }
+  @media (prefers-color-scheme: dark) { body { background: #0d1117; color: #d7dae0; } }
+</style>
+</head>
+<body>
+<h1>Kody</h1>
+<p>Everything below was highlighted on the server. This page loads no highlighter.</p>
+
+<h2>Twig, with line numbers and a highlighted line</h2>
+{{ craft.kody.render(
+"{% extends '_layouts/site' %}\n\n{% block content %}\n    {# The five most recent stories #}\n    {% for entry in craft.entries.section('news').limit(5).all() %}\n        <article class=\"card\">\n            <a href=\"{{ entry.url }}\">{{ entry.title|upper }}</a>\n            <time datetime=\"{{ entry.postDate|atom }}\">{{ entry.postDate|date('j M Y') }}</time>\n        </article>\n    {% else %}\n        <p>Nothing published yet.</p>\n    {% endfor %}\n{% endblock %}",
+'twig',
+{ lineNumbers: true, highlightLines: '6-8', filename: 'news/index.twig', copyButton: true }
+) }}
+
+<h2>PHP</h2>
+{{ craft.kody.render(
+"<?php\n\nnamespace justinholtweb\\\\kody\\\\services;\n\n/**\n * Server-side syntax highlighting.\n */\nclass Highlighter extends Component\n{\n    public const CACHE_VERSION = 2;\n\n    public function highlight(?string $code, ?string $language): string\n    {\n        $code = $this->normalize((string)$code);\n\n        return $code === '' ? '' : $this->cached($code, $language, false);\n    }\n}",
+'php', { filename: 'Highlighter.php', lineNumbers: true }
+) }}
+
+<h2>SCSS</h2>
+{{ craft.kody.render(
+"$brand: #0F8A5F;\n\n.kody {\n  --kody-bg: #f7f7f6;\n  border: 1px solid var(--kody-border);\n\n  &:hover .kody-copy { opacity: 1; } // reveal on hover\n\n  @media (prefers-color-scheme: dark) {\n    --kody-bg: #16181d;\n  }\n}",
+'scss', { copyButton: true }
+) }}
+
+<h2>JavaScript, wrapped, capped at 12rem</h2>
+{{ craft.kody.render(
+"// The entire front-end JavaScript surface of the plugin.\nconst READY = 'kodyCopyReady';\n\nfunction copyText(text) {\n  if (navigator.clipboard && navigator.clipboard.writeText) {\n    return navigator.clipboard.writeText(text);\n  }\n\n  return new Promise((resolve, reject) => {\n    const area = document.createElement('textarea');\n    area.value = text;\n    document.body.appendChild(area);\n    area.select();\n    const ok = document.execCommand('copy');\n    document.body.removeChild(area);\n    ok ? resolve() : reject(new Error('Copying is not available.'));\n  });\n}",
+'javascript', { maxHeight: '12rem', lineNumbers: true }
+) }}
+
+<h2>A unified diff</h2>
+{{ craft.kody.render(
+"--- a/src/highlight/Tokenizer.php\n+++ b/src/highlight/Tokenizer.php\n@@ -212,7 +212,7 @@\n     public static function escape(string $text): string\n     {\n-        return htmlspecialchars($text, ENT_QUOTES, 'UTF-8', false);\n+        return htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n     }",
+'diff', { caption: 'Double-encoding stays on' }
+) }}
+
+<h2>YAML, JSON, SQL, shell</h2>
+{{ craft.kody.render("# config/kody.php equivalent\nrenderTheme: auto\nlineNumbers: true\nlanguages:\n  - twig\n  - scss\nallowTwigRendering: false", 'yaml') }}
+{{ craft.kody.render('{"code": "a { color: red }", "language": "css", "lines": 1, "cached": true}', 'json') }}
+{{ craft.kody.render("-- The one query the snippet index runs\nSELECT language, COUNT(*) AS total\nFROM kody_snippets\nINNER JOIN elements ON elements.id = kody_snippets.id\nWHERE elements.dateDeleted IS NULL\nGROUP BY language;", 'sql') }}
+{{ craft.kody.render("#!/bin/bash\n# Install and check\ncomposer require justinholtweb/craft-kody\nphp craft plugin/install kody\nphp craft kody/languages/list --highlightable", 'bash', { copyButton: true }) }}
+
+<h2>Markdown, dark; and HTML with embedded CSS and JS, light</h2>
+{{ craft.kody.render("# Kody\n\nA **code editor field** for Craft CMS 5, with `syntax highlighting` on the front end.\n\n- No highlighter in the browser\n- [Docs](https://justinholt.com/plugins/craft-kody)\n\n> Small scope. No competition.", 'markdown', { theme: 'dark' }) }}
+{{ craft.kody.render("<!doctype html>\n<div class=\"wrap\" data-x='1'>\n  <style>.wrap { color: #0F8A5F; margin: 0 auto; }</style>\n  <script>const ready = true;</script>\n  &amp;copy; 2026\n</div>", 'html', { theme: 'light' }) }}
+
+<h2>A snippet from the library</h2>
+{{ kodySnippet('install-kody', { copyButton: true }) }}
+
+<h2>Inline</h2>
+<p>Call {{ craft.kody.inline('entry.snippet.render({ lineNumbers: true })', 'twig') }} in a template, or paste
+{{ craft.kody.inline('{kody:install-kody:render}', 'twig') }} into a rich-text field.</p>
+</body>
+</html>

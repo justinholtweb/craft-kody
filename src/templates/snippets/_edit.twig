@@ -1,0 +1,157 @@
+{% extends "_layouts/cp" %}
+{% import "_includes/forms" as forms %}
+{% import "codeeditor/codeEditor" as codeEditor %}
+
+{% set fullPageForm = true %}
+{% set selectedSubnavItem = 'snippets' %}
+
+{% set crumbs = [
+    { label: 'Kody'|t('kody'), url: url('kody/snippets') },
+    { label: 'Snippets'|t('kody'), url: url('kody/snippets') },
+] %}
+
+{% block actionButton %}
+    <div class="btngroup">
+        <button type="submit" class="btn submit">{{ 'Save'|t('app') }}</button>
+    </div>
+{% endblock %}
+
+{% block content %}
+    {{ actionInput('kody/snippets/save') }}
+    {{ redirectInput('kody/snippets') }}
+    {% if snippet.id %}{{ hiddenInput('snippetId', snippet.id) }}{% endif %}
+
+    {{ forms.textField({
+        first: true,
+        label: 'Name'|t('kody'),
+        id: 'title',
+        name: 'title',
+        value: snippet.title,
+        errors: snippet.getErrors('title'),
+        autofocus: true,
+        required: true,
+    }) }}
+
+    {{ forms.textField({
+        label: 'Handle'|t('kody'),
+        instructions: 'What templates and reference tags call this snippet.'|t('kody'),
+        id: 'handle',
+        name: 'handle',
+        class: 'code',
+        value: snippet.handle,
+        errors: snippet.getErrors('handle'),
+        required: true,
+    }) }}
+
+    {{ forms.textareaField({
+        label: 'Description'|t('kody'),
+        instructions: 'For whoever finds this snippet in six months.'|t('kody'),
+        id: 'description',
+        name: 'description',
+        value: snippet.description,
+        rows: 2,
+    }) }}
+
+    {{ forms.selectField({
+        label: 'Language'|t('kody'),
+        id: 'language',
+        name: 'language',
+        options: languageOptions,
+        value: snippet.language,
+        errors: snippet.getErrors('language'),
+    }) }}
+
+    {{ forms.textareaField({
+        label: 'Code'|t('kody'),
+        id: 'code',
+        name: 'code',
+        value: snippet.codeText,
+        rows: 16,
+        errors: snippet.getErrors('codeText'),
+    }) }}
+
+    {{ codeEditor.includeJs('code', 'Kody:' ~ snippet.language, {
+        language: snippet.languageModel.monaco,
+        theme: craft.app.plugins.getPlugin('kody').settings.editorTheme,
+        fontSize: craft.app.plugins.getPlugin('kody').settings.editorFontSize,
+        lineNumbers: 'on',
+        wordWrap: 'on',
+        automaticLayout: true,
+    }, {
+        wrapperClass: 'kody-editor',
+        maxEditorRows: 40,
+    }) }}
+
+    {# The editor's language follows the select, or the field says "CSS" and colours Twig. #}
+    {% js %}
+        (function() {
+            var select = document.getElementById('{{ 'language'|namespaceInputId }}');
+            var editorId = '{{ 'code'|namespaceInputId }}';
+            var monacoFor = {{ monacoMap|default({})|json_encode|raw }};
+
+            if (!select) {
+                return;
+            }
+
+            select.addEventListener('change', function() {
+                var editor = (window.monacoEditorInstances || {})[editorId];
+
+                if (editor && typeof window.setMonacoEditorLanguage === 'function') {
+                    window.setMonacoEditorLanguage(editor, monacoFor[select.value] || 'plaintext', editorId);
+                }
+            });
+        })();
+    {% endjs %}
+{% endblock %}
+
+{% block details %}
+    <div class="meta">
+        {{ forms.lightswitchField({
+            label: 'Enabled'|t('app'),
+            id: 'enabled',
+            name: 'enabled',
+            on: snippet.enabled,
+        }) }}
+    </div>
+
+    {% if snippet.id %}
+        <div class="meta read-only">
+            <div class="data">
+                <div class="heading">{{ 'Reference tag'|t('kody') }}</div>
+                <div class="value"><code>{{ snippet.embedCode }}</code></div>
+            </div>
+            <div class="data">
+                <div class="heading">{{ 'Lines'|t('kody') }}</div>
+                <div class="value">{{ snippet.lineCount }}</div>
+            </div>
+            <div class="data">
+                <div class="heading">{{ 'Date updated'|t('app') }}</div>
+                <div class="value">{{ snippet.dateUpdated|datetime('short') }}</div>
+            </div>
+        </div>
+
+        {% if canDelete %}
+            {# A <form> here would be nested inside the page form, which is illegal HTML and
+               silently breaks the outer form's submission. So the delete posts by itself. #}
+            <button type="button" class="btn delete-btn" id="kody-delete-snippet">
+                {{ 'Delete'|t('app') }}
+            </button>
+
+            {% js %}
+                document.getElementById('kody-delete-snippet').addEventListener('click', function() {
+                    if (!confirm({{ 'Are you sure you want to delete this snippet? Any page that references it will stop showing it.'|t('kody')|json_encode|raw }})) {
+                        return;
+                    }
+
+                    Craft.sendActionRequest('POST', 'kody/snippets/delete', {
+                        data: { snippetId: {{ snippet.id }} },
+                    }).then(function() {
+                        window.location.href = {{ url('kody/snippets')|json_encode|raw }};
+                    }).catch(function(e) {
+                        Craft.cp.displayError(e && e.response && e.response.data && e.response.data.message);
+                    });
+                });
+            {% endjs %}
+        {% endif %}
+    {% endif %}
+{% endblock %}

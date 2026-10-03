@@ -125,7 +125,7 @@ class Settings extends Model
                 ['editorLineNumbers', 'editorMinimap', 'editorWordWrap', 'autocomplete',
                     'registerFrontendAssets', 'cacheHighlighting', 'renderLineNumbers',
                     'renderCopyButton', 'renderShowLanguage', 'renderWrap', 'renderDedent',
-                    'renderTrim', 'allowTwigRendering'],
+                    'renderTrim', 'allowTwigRendering', ],
                 'boolean',
             ],
             [['editorTheme'], 'in', 'range' => ['auto', 'vs', 'vs-dark']],

@@ -2,7 +2,6 @@
 
 namespace justinholtweb\kody\console\controllers;
 
-use Craft;
 use craft\console\Controller;
 use craft\helpers\Console;
 use justinholtweb\kody\elements\Snippet;

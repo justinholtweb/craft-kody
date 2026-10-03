@@ -6,6 +6,7 @@ use Craft;
 use craft\base\ElementInterface;
 use craft\base\Field;
 use craft\base\SortableFieldInterface;
+use craft\helpers\Db;
 use craft\helpers\Html;
 use craft\helpers\Json;
 use craft\helpers\StringHelper;
@@ -16,6 +17,7 @@ use justinholtweb\kody\Plugin;
 use justinholtweb\kody\web\assets\editor\EditorAsset;
 use Twig\Error\Error as TwigError;
 use Twig\Source;
+use yii\db\ExpressionInterface;
 use yii\db\Schema;
 
 /**
@@ -117,8 +119,22 @@ class CodeField extends Field implements SortableFieldInterface
         ];
     }
 
-    public static function queryCondition(array $instances, mixed $value, array &$params): array|string|null
+    /**
+     * `kodyCode(['language' => 'twig'])` filters on the language key; anything else is matched
+     * against the code, which is what Craft's default does with the first key of `dbType()`.
+     */
+    public static function queryCondition(array $instances, mixed $value, array &$params): array|string|ExpressionInterface|false|null
     {
+        if (is_array($value) && array_key_exists('language', $value)) {
+            $valueSql = static::valueSql($instances, 'language');
+
+            if ($valueSql === null) {
+                return false;
+            }
+
+            return Db::parseParam($valueSql, $value['language'], columnType: Schema::TYPE_STRING);
+        }
+
         return parent::queryCondition($instances, $value, $params);
     }
 

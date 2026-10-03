@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="#FFFFFF">
+  <!-- The glyph from icon.svg alone, filled white, for the promo watermark -->
+  <path d="M33.38 28.33 19.38 47.33a4.5 4.5 0 0 0 0 5.34l14 19a4.5 4.5 0 0 0 7.24-5.34L28.59 50l12.03-16.33a4.5 4.5 0 0 0-7.24-5.34Z"/>
+  <path d="M66.62 28.33 80.62 47.33a4.5 4.5 0 0 1 0 5.34l-14 19a4.5 4.5 0 0 1-7.24-5.34L71.41 50 59.38 33.67a4.5 4.5 0 0 1 7.24-5.34Z"/>
+  <rect x="46" y="27" width="8" height="46" rx="4"/>
+</svg>

@@ -47,7 +47,7 @@ class Languages extends Component
      * curly-brace grammar is built from; neither means the language edits with Monaco's colours
      * but renders as plain text.
      *
-     * @return array<string, array<string, mixed>>
+     * @return array<string, array<int, mixed>>
      */
     private static function bundled(): array
     {
@@ -281,7 +281,11 @@ class Languages extends Component
 
         $languages = [];
 
-        foreach ($event->types as $id => $config) {
+        // RegisterComponentTypesEvent declares `types` as class names; here it carries configs.
+        /** @var array<array-key, mixed> $types */
+        $types = $event->types;
+
+        foreach ($types as $id => $config) {
             if (!is_string($id) || !is_array($config)) {
                 continue;
             }

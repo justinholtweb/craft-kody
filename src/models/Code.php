@@ -7,7 +7,10 @@ use Countable;
 use Craft;
 use craft\base\ElementInterface;
 use craft\base\Model;
+use craft\base\NestedElementInterface;
+use craft\behaviors\BaseRevisionBehavior;
 use craft\helpers\Json;
+use craft\web\View;
 use justinholtweb\kody\fields\CodeField;
 use justinholtweb\kody\Plugin;
 use Stringable;
@@ -143,6 +146,15 @@ class Code extends Model implements Stringable, Countable, ArrayAccess
      * Off unless both the plugin setting and the field setting say otherwise, because this runs
      * whatever the last person to edit this entry typed. See {@see Settings::$allowTwigRendering}.
      *
+     * Even then, full Twig reaches everything — `craft.app.config.db.password` included — so it
+     * only runs code an **admin** wrote, the same trust Craft gives its own templates:
+     *
+     * - With Craft's Twig sandbox available and on (`enableTwigSandbox`, Craft 5.9+), the code is
+     *   rendered sandboxed, whoever wrote it.
+     * - Otherwise it runs only if the content was last saved by an admin — the entry's current
+     *   revision, or the draft being previewed. Content last saved by anyone else, or saved where
+     *   Craft keeps no revision to ask, renders nothing and logs a warning.
+     *
      * @param array<string, mixed> $variables
      * @throws InvalidConfigException if Twig rendering has not been enabled for this field.
      */
@@ -156,11 +168,67 @@ class Code extends Model implements Stringable, Countable, ArrayAccess
         }
 
         $variables += ['element' => $this->element, 'entry' => $this->element];
+        $view = Craft::$app->getView();
 
-        return new Markup(
-            Craft::$app->getView()->renderString($this->code, $variables),
-            Craft::$app->charset,
-        );
+        if (self::sandboxIsOn()) {
+            return new Markup($view->renderSandboxedString($this->code, $variables), Craft::$app->charset);
+        }
+
+        if (!$this->getIsAuthoredByAdmin()) {
+            Craft::warning(sprintf(
+                'Kody did not run the Twig in field “%s” on element %s: it was last saved by someone who is not an admin. '
+                . 'An admin can re-save it, or turn on Craft\'s enableTwigSandbox to run it sandboxed.',
+                $this->field->handle ?? '?',
+                $this->element->id ?? '?',
+            ), Plugin::LOG_CATEGORY);
+
+            return new Markup('', Craft::$app->charset);
+        }
+
+        return new Markup($view->renderString($this->code, $variables), Craft::$app->charset);
+    }
+
+    /**
+     * Whether Craft will sandbox `renderSandboxedString()`. Before 5.9 the method does not exist,
+     * and with `enableTwigSandbox` off it renders unsandboxed — neither counts.
+     */
+    public static function sandboxIsOn(): bool
+    {
+        // Craft 5.9 added both; Kody supports 5.3+, so neither can be assumed. (PHPStan sees the
+        // installed Craft, where both exist.)
+        // @phpstan-ignore function.alreadyNarrowedType
+        return method_exists(View::class, 'renderSandboxedString')
+            // @phpstan-ignore nullCoalesce.property
+            && (bool)(Craft::$app->getConfig()->getGeneral()->enableTwigSandbox ?? false);
+    }
+
+    /**
+     * Whether the content holding this code was last saved by an admin.
+     *
+     * Asks the draft being previewed, or the canonical element's current revision — the one
+     * record of who last saved it. A nested element (a Matrix block) is asked about through its
+     * primary owner, whose revisions it lives in. No revision to ask means no.
+     */
+    public function getIsAuthoredByAdmin(): bool
+    {
+        $element = $this->element;
+
+        if ($element === null) {
+            return false;
+        }
+
+        while ($element instanceof NestedElementInterface && ($owner = $element->getPrimaryOwner()) !== null) {
+            $element = $owner;
+        }
+
+        $record = $element->getIsDraft() || $element->getIsRevision()
+            ? $element
+            : $element->getCurrentRevision();
+
+        $behavior = $record?->getBehavior($record->getIsDraft() ? 'draft' : 'revision');
+        $creator = $behavior instanceof BaseRevisionBehavior ? $behavior->getCreator() : null;
+
+        return $creator !== null && $creator->admin;
     }
 
     public function canEval(): bool

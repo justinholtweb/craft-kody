@@ -73,7 +73,13 @@ The rest of the value:
 | `.highlight()` | just the coloured source, no wrapper |
 | `.inline()` | a `<code>` for code in a sentence |
 | `.json`, `.isValidJson` | for fields holding JSON |
-| `{% if entry.snippet %}` | false when empty — `count()` is the line count |
+| `.isEmpty`, `.isNotEmpty` | test these, not the value itself — it is an object, so `{% if entry.snippet %}` is always true |
+
+Find entries by the field's language with `language` as the query param:
+
+```twig
+{% set twigEntries = craft.entries().snippet({ language: 'twig' }).all() %}
+```
 
 ### Options
 
@@ -186,9 +192,20 @@ A Kody field can render its own contents as a Twig template:
 ```
 
 It is off, and stays off until **two** switches are turned on: one in the plugin settings and one
-on the field. Code in a content field is written by whoever can edit that entry, and running it as
-Twig hands them everything Twig can reach. There are sites where that is exactly the point; this is
-how they say so, and `config/kody.php` is how they say it in a way only a deploy can change.
+on the field. `config/kody.php` is how a site says so in a way only a deploy can change.
+
+Even then, full Twig reaches everything — `craft.app.config.db.password` included — so Kody only
+hands it to people Craft already trusts with templates:
+
+- **With Craft's Twig sandbox on** (`enableTwigSandbox`, Craft 5.9+), the code runs sandboxed,
+  whoever wrote it. Arithmetic, loops, filters and your variables work; reaching into `craft.app`
+  doesn't.
+- **Without it**, the code only runs if the content was **last saved by an admin** — Kody asks the
+  entry's current revision, or the draft being previewed. Content last saved by anyone else renders
+  nothing and logs a warning saying so; an admin re-saving it, or turning the sandbox on, makes it
+  run. Elements Craft keeps no revisions for (categories, globals, users) only run sandboxed.
+
+`{{ entry.snippet.canEval() }}` tells a template whether both switches are on.
 
 ## GraphQL
 

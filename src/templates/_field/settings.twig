@@ -161,7 +161,7 @@
 
 {{ forms.lightswitchField({
     label: 'Allow Twig rendering'|t('kody'),
-    instructions: 'Lets templates call `.eval()` to run this field’s contents as Twig. Anyone who can edit this field can then run Twig on your site. Also needs turning on in Kody’s plugin settings.'|t('kody'),
+    instructions: 'Lets templates call `.eval()` to run this field’s contents as Twig. Runs sandboxed when Craft’s `enableTwigSandbox` is on; otherwise only content last saved by an admin runs. Also needs turning on in Kody’s plugin settings.'|t('kody'),
     warning: field.allowTwigRendering ? 'Code in this field will be executed if a template calls .eval().'|t('kody') : null,
     id: 'allowTwigRendering',
     name: 'allowTwigRendering',

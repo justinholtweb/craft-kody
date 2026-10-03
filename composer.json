@@ -1,7 +1,6 @@
 {
     "name": "justinholtweb/craft-kody",
     "description": "A real code editor field for Craft CMS 5 — Monaco in the control panel, a snippet library for code worth reusing, and syntax highlighting on the front end without shipping a highlighter to the browser.",
-    "version": "5.0.0",
     "type": "craft-plugin",
     "keywords": [
         "craftcms",
@@ -36,6 +35,11 @@
         "craftcms/cms": "^5.3.0",
         "nystudio107/craft-code-editor": "^1.0.20"
     },
+    "require-dev": {
+        "craftcms/ecs": "dev-main",
+        "craftcms/phpstan": "dev-main",
+        "phpstan/phpstan": "^1.12 || ^2.2"
+    },
     "autoload": {
         "psr-4": {
             "justinholtweb\\kody\\": "src/"
@@ -60,5 +64,10 @@
         "documentationUrl": "https://justinholt.com/plugins/craft-kody/docs",
         "changelogUrl": "https://raw.githubusercontent.com/justinholtweb/craft-kody/main/CHANGELOG.md",
         "class": "justinholtweb\\kody\\Plugin"
+    },
+    "scripts": {
+        "check-cs": "ecs check --ansi",
+        "fix-cs": "ecs check --fix --ansi",
+        "phpstan": "phpstan --memory-limit=1G"
     }
 }

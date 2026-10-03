@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Rounded tile: 22.44% radius, matching the rest of the family -->
+  <rect x="0" y="0" width="100" height="100" rx="22.44" fill="#DB2777"/>
+  <!-- A pair of chevrons with a text caret standing between them. The chevrons alone are the generic
+       "code" glyph; the caret is what makes it an editor, and it survives at 32px because it is the
+       only vertical mass in the middle of the tile. The chevrons are the outlines of 9-unit
+       round-capped strokes, so they stay exactly as heavy as the caret. -->
+  <g fill="#FEFEFE">
+    <path d="M33.38 28.33 19.38 47.33a4.5 4.5 0 0 0 0 5.34l14 19a4.5 4.5 0 0 0 7.24-5.34L28.59 50l12.03-16.33a4.5 4.5 0 0 0-7.24-5.34Z"/>
+    <path d="M66.62 28.33 80.62 47.33a4.5 4.5 0 0 1 0 5.34l-14 19a4.5 4.5 0 0 1-7.24-5.34L71.41 50 59.38 33.67a4.5 4.5 0 0 1 7.24-5.34Z"/>
+    <rect x="46" y="27" width="8" height="46" rx="4"/>
+  </g>
+</svg>

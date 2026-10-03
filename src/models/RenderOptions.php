@@ -166,6 +166,12 @@ class RenderOptions extends Model
                 continue;
             }
 
+            // Written into a `style` attribute, where HTML escaping stops nothing: one CSS length,
+            // no declarations.
+            if ($key === 'maxHeight' && $value !== null && !preg_match('/^[\w\s.%(),+*\/-]+$/', (string)$value)) {
+                continue;
+            }
+
             $clone->$key = self::coerce($clone->$key, $value);
         }
 

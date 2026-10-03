@@ -76,8 +76,10 @@ the tinted gutter number are what make the band read as a whole line anyway.
 ### Storage
 
 `CodeField::dbType()` returns `['code' => TEXT, 'language' => STRING]`. Craft gives each key of an
-associative field value its own functional index, so the language can be queried and sorted without
-a `LIKE` over JSON-escaped text.
+associative field value its own functional index, so the language can be queried without a `LIKE`
+over JSON-escaped text. Craft's default `queryCondition()` only ever compares the **first** key, so
+`kodyCode('twig')` matches code that reads `twig`; `CodeField::queryCondition()` adds the
+`['language' => …]` branch. Until it did, the claim in this paragraph was untrue and untested.
 
 Snippets are elements with one table, `kody_snippets`, cascading off `elements`. They are **not
 localised** on purpose — see the README.
@@ -119,14 +121,35 @@ localised** on purpose — see the README.
   and Craft's post-render namespacing of the HTML agree, so both resolve to the same
   `fields-<handle>-source`. Anything computing the id another way silently gets no editor.
 
+- **`.eval()` trust model.** Sandboxed (`renderSandboxedString`) when Craft 5.9+'s
+  `enableTwigSandbox` is on; otherwise full Twig only for content whose current revision (or
+  previewed draft) was created by an admin — nested elements are asked via their primary owner.
+  The harness turns the sandbox **on**, so tests must force `enableTwigSandbox` both ways or the
+  admin-only path is never exercised.
+- **Craft skips a revision saved in the same second as the last one**, and `getCurrentRevision()`
+  matches on `dateCreated == dateUpdated`, so two quick saves are both credited to the first
+  saver. Tests that save as different users `sleep(1)` between saves.
+- **`{% if entry.field %}` is always true for an object value**, and Craft overrides Twig's `empty`
+  test too. PHP `count()` returning the line count does not reach Twig. Templates test
+  `.isNotEmpty`.
+- **The editor wrapper must be `content-box`.** The CodeEditor library sets the `wrapperClass`
+  element's height to Monaco's content height; with `border-box`, the wrapper's padding and border
+  came out of that and the last line always sat half-hidden behind a scrollbar.
+- **`ElementQuery::count()` can return a string.** A check comparing it with `=== 1` fails against
+  a working query.
+- **`Conditions::createCondition()` takes one argument.** Passing the element type as a second one
+  was silently ignored; build an element condition with
+  `Craft::createObject(ElementCondition::class, [static::class])`.
+
 See also `[[craft-plugin-gotchas]]` in the shared memory for family-wide traps.
 
 ## Testing
 
-`tests/integration/checks.php` — 133 checks, run inside the plugin-testing container:
+`tests/integration/checks.php` — 140 checks, run inside the plugin-testing container:
 
 ```bash
 docker exec -w /var/www/html ddev-plugin-testing-web php /var/www/craft-kody/tests/integration/checks.php
+docker exec -w /sites/craft-kody ddev-phpstan-runner-web bash -c 'vendor/bin/phpstan analyse --memory-limit=1G && vendor/bin/ecs check'   # level 4, clean
 ```
 
 Self-cleaning: it creates a field, puts it on the `testEntries` layout, saves an entry, and removes
@@ -141,13 +164,15 @@ every render option on one page — copy it to `/var/www/html/templates/kody-pre
 
 ## The icon
 
-`src/icon.svg` is a pair of chevrons with a text caret between them — accent `#0F8A5F`, mark in
-`#FEFEFE`, on the family's rounded tile (`rx="22.44"`).
+`src/icon.svg` is a pair of chevrons with a text caret between them — accent `#DB2777` (raspberry —
+every green was taken, and `#0F8A5F` sat ΔE 8 from Digits), mark in `#FEFEFE`, on the family's
+rounded tile (`rx="22.44"`).
 
 The chevrons alone would be the generic "code" glyph every icon set already has; the caret is what
 makes it an *editor*, and it is the part that survives at 32px because it is the only vertical mass
-in the middle of the tile. The chevrons are round-joined **strokes**, not filled paths: a filled
-chevron carries its thickness in the geometry and needs different inner and outer radii to look
-even, where a stroke gets both for free and stays exactly as heavy as the caret beside it.
+in the middle of the tile. The glyph is **filled**, like every icon in the family. The chevrons are
+the exact outlines of a 9-unit round-capped, round-joined stroke (inner corner mitred, outer corner
+arced), so they stay as heavy as the caret beside it and render identically to the stroked original.
+A stroked glyph broke the CP mask, which Craft fills with `currentColor`.
 
 `src/icon-mask.svg` is the same geometry without the tile, for Craft's control-panel nav.

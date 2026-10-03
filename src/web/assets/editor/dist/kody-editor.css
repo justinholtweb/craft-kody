@@ -29,7 +29,9 @@
     border-radius: var(--small-border-radius, 3px);
     padding: 6px 0;
     background: var(--gray-050, #f9f9f9);
-    box-sizing: border-box;
+    /* The library sets this wrapper's height to Monaco's content height. Border-box would take the
+       padding and border out of that and hide the last line behind a scrollbar. */
+    box-sizing: content-box;
 }
 
 .kody-field .kody-editor:focus-within {

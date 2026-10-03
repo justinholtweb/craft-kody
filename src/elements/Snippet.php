@@ -101,10 +101,10 @@ class Snippet extends Element
 
     public static function createCondition(): ElementConditionInterface
     {
-        return Craft::$app->getConditions()->createCondition(
-            \craft\elements\conditions\ElementCondition::class,
-            ['elementType' => static::class],
-        );
+        // The element type goes to the constructor, as Craft's own elements do it. Passed as a
+        // second argument to Conditions::createCondition() it was ignored, and the condition
+        // didn't know which element type its rules were for.
+        return Craft::createObject(\craft\elements\conditions\ElementCondition::class, [static::class]);
     }
 
     // The code itself
@@ -310,7 +310,7 @@ class Snippet extends Element
         return $sources;
     }
 
-    /** @return array<string, string> */
+    /** @return string[] */
     protected static function defineSearchableAttributes(): array
     {
         return ['title', 'handle', 'description', 'codeText'];
@@ -343,7 +343,7 @@ class Snippet extends Element
         return ['handle', 'language', 'lineCount', 'dateUpdated'];
     }
 
-    /** @return array<int, mixed> */
+    /** @return array<string, string> */
     protected static function defineSortOptions(): array
     {
         return [

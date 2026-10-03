@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Kody promo</title>
+<style>
+  body { margin: 0; padding: 40px; background: #12121f; font: 16px/1.6 -apple-system, sans-serif; }
+  .wrap { width: 900px; }
+  .wrap + .wrap { margin-top: 40px; }
+</style></head><body>
+<div class="wrap" id="dark">
+{{ craft.kody.render(
+"{% extends '_layouts/site' %}\n\n{% block content %}\n    {# The five most recent stories #}\n    {% for entry in craft.entries.section('news').limit(5).all() %}\n        <article class=\"card\">\n            <a href=\"{{ entry.url }}\">{{ entry.title|upper }}</a>\n            <time datetime=\"{{ entry.postDate|atom }}\">{{ entry.postDate|date('j M Y') }}</time>\n        </article>\n    {% else %}\n        <p>Nothing published yet.</p>\n    {% endfor %}\n{% endblock %}",
+'twig',
+{ lineNumbers: true, highlightLines: '6-8', filename: 'news/index.twig', copyButton: true, showLanguage: true, theme: 'dark' }
+) }}
+</div>
+<div class="wrap" id="light">
+{{ craft.kody.render(
+".card {\n    padding: 1.5rem;\n    background: url(\"#fff\") no-repeat; /* fallback */\n    border-radius: 12px;\n}\n\n@media (prefers-color-scheme: dark) {\n    .card { background: #16181d; }\n}",
+'css',
+{ lineNumbers: true, filename: 'card.css', copyButton: true, theme: 'light' }
+) }}
+</div>
+<div class="wrap" id="snippet">
+<pre style="color:#fff">{{ '{kody:render-a-field:render}'|parseRefs|e }}</pre>
+</div>
+</body></html>

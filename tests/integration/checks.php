@@ -274,7 +274,7 @@ foreach ($corpus as $languageId => $source) {
 
 check('a comment is a comment in every language that has one', function() use ($plugin, $corpus) {
     $expectComments = ['twig', 'html', 'css', 'scss', 'javascript', 'php', 'yaml', 'sql', 'shell',
-        'python', 'graphql', 'ini', 'dockerfile', 'go', 'ruby', 'rust'];
+        'python', 'graphql', 'ini', 'dockerfile', 'go', 'ruby', 'rust', ];
 
     foreach ($expectComments as $languageId) {
         if (!str_contains($plugin->highlighter->highlight($corpus[$languageId], $languageId), 'k-com')) {
@@ -570,6 +570,13 @@ check('merging does not mutate what it merged from', function() {
 });
 
 // =================================================================================================
+check('a max height cannot smuggle extra CSS into the style attribute', function() {
+    $bad = (new justinholtweb\kody\models\RenderOptions())->merged(['maxHeight' => '10px;position:fixed;inset:0']);
+    $good = (new justinholtweb\kody\models\RenderOptions())->merged(['maxHeight' => 'min(60vh, 400px)']);
+
+    return $bad->maxHeight === null && $good->maxHeight === 'min(60vh, 400px)' ?: json_encode([$bad->maxHeight, $good->maxHeight]);
+});
+
 section('The value object');
 
 check('a value prints as its code', function() {
@@ -729,6 +736,25 @@ check('the value comes back off a freshly loaded entry', function() use ($entry,
         ?: 'got ' . var_export($value?->code, true);
 });
 
+check('entries can be filtered by the field\'s language', function() use ($entry, $field) {
+    $query = fn($param) => Entry::find()->id($entry->id)->siteId($entry->siteId)->status(null)
+        ->{$field->handle}($param)->count() * 1;
+
+    $twig = $query(['language' => 'twig']);
+    $css = $query(['language' => 'css']);
+    $either = $query(['language' => ['css', 'twig']]);
+
+    return $twig === 1 && $css === 0 && $either === 1
+        ?: "twig=$twig css=$css either=$either";
+});
+
+check('a plain query param still matches the code', function() use ($entry, $field) {
+    $query = fn($param) => Entry::find()->id($entry->id)->siteId($entry->siteId)->status(null)
+        ->{$field->handle}($param)->count() * 1;
+
+    return $query('*set a*') === 1 && $query('twig') === 0;
+});
+
 check('the value knows which field and element it came from', function() use ($entry, $field) {
     $fresh = Entry::find()->id($entry->id)->siteId($entry->siteId)->one();
     $value = $fresh->getFieldValue($field->handle);
@@ -742,6 +768,94 @@ check('the value renders from the entry', function() use ($entry, $field) {
 
     return str_contains($html, 'language-twig') && str_contains($html, 'k-del');
 });
+
+// `.eval()` runs full Twig only for content an admin saved, or sandboxed where Craft's sandbox is
+// on. Each check saves the entry as somebody, with the sandbox forced on or off, then asks the
+// freshly loaded value to run. (The harness turns the sandbox on in config/general.php, so both
+// modes have to be set explicitly or one of them is never tested.)
+$evalAs = function(?craft\elements\User $user, string $code, bool $sandbox) use ($entry, $field): string {
+    $plugin = justinholtweb\kody\Plugin::getInstance();
+    $general = Craft::$app->getConfig()->getGeneral();
+    $pluginWas = $plugin->getSettings()->allowTwigRendering;
+    $sandboxWas = $general->enableTwigSandbox;
+    $plugin->getSettings()->allowTwigRendering = true;
+    $general->enableTwigSandbox = $sandbox;
+    Craft::$app->getUser()->setIdentity($user);
+
+    try {
+        // Craft doesn't record a second revision within the same second, and the revision is how
+        // eval() knows who saved the content — so a save straight after another is attributed to
+        // the earlier one. Real editing never moves that fast; a test does.
+        sleep(1);
+
+        $fresh = Entry::find()->id($entry->id)->siteId($entry->siteId)->one();
+        $fresh->setFieldValue($field->handle, ['code' => $code, 'language' => 'twig']);
+        Craft::$app->getElements()->saveElement($fresh);
+
+        $loaded = Entry::find()->id($entry->id)->siteId($entry->siteId)->one();
+        $value = $loaded->getFieldValue($field->handle);
+        $value->field->allowTwigRendering = true;
+
+        return (string)$value->eval();
+    } finally {
+        $plugin->getSettings()->allowTwigRendering = $pluginWas;
+        $general->enableTwigSandbox = $sandboxWas;
+        Craft::$app->getUser()->setIdentity(null);
+    }
+};
+
+$kodyEditor = null;
+
+if ($entry !== null) {
+    $kodyEditor = new craft\elements\User(['username' => "kody-editor-$suffix", 'email' => "kody-editor-$suffix@example.com"]);
+    Craft::$app->getElements()->saveElement($kodyEditor, false);
+}
+
+check('without the sandbox, eval runs Twig an admin saved', function() use ($entry, $evalAs) {
+    if ($entry === null) {
+        return 'no entry to test with';
+    }
+
+    $admin = craft\elements\User::find()->admin(true)->status(null)->one();
+    $output = trim($evalAs($admin, '{{ 6 * 7 }}', false));
+
+    return $output === '42' ?: "admin-saved Twig gave \"$output\"";
+});
+
+check('without the sandbox, eval does not run Twig a non-admin saved', function() use ($entry, $evalAs, &$kodyEditor) {
+    if ($entry === null) {
+        return 'no entry to test with';
+    }
+
+    // A fixed sum, so output can only appear if the code ran.
+    $output = trim($evalAs($kodyEditor, '{{ 6 * 7 }}', false));
+
+    return $output === '' ?: "a non-admin's Twig ran and printed \"$output\"";
+});
+
+check('with the sandbox, a non-admin\'s Twig runs — sandboxed', function() use ($entry, $evalAs, &$kodyEditor) {
+    if ($entry === null || !method_exists(craft\web\View::class, 'renderSandboxedString')) {
+        return true;
+    }
+
+    $sum = trim($evalAs($kodyEditor, '{{ 6 * 7 }}', true));
+
+    try {
+        $secret = trim($evalAs($kodyEditor, '{{ craft.app.config.general.securityKey }}', true));
+        $blocked = $secret === '';
+    } catch (Throwable) {
+        $blocked = true;
+    }
+
+    return $sum === '42' && $blocked ?: "sum \"$sum\", craft.app " . ($blocked ? 'blocked' : 'REACHABLE');
+});
+
+if ($entry !== null) {
+    sleep(1);
+    $restored = Entry::find()->id($entry->id)->siteId($entry->siteId)->one();
+    $restored->setFieldValue($field->handle, ['code' => "{% set a = 1 %}\n{{ a }}", 'language' => 'twig']);
+    Craft::$app->getElements()->saveElement($restored);
+}
 
 check('broken Twig is refused when the field asks for validation', function() use ($entry, $field) {
     $fresh = Entry::find()->id($entry->id)->siteId($entry->siteId)->one();
@@ -896,6 +1010,13 @@ check('the index sources include one per language in use', function() {
 });
 
 // =================================================================================================
+check('the snippet condition knows it is for snippets', function() {
+    $condition = justinholtweb\kody\elements\Snippet::createCondition();
+
+    return $condition->elementType === justinholtweb\kody\elements\Snippet::class
+        ?: 'elementType ' . var_export($condition->elementType, true);
+});
+
 section('Cleaning up');
 
 check('the snippet and its row are gone', function() use ($plugin, $snippet) {
@@ -904,9 +1025,13 @@ check('the snippet and its row are gone', function() use ($plugin, $snippet) {
     return (new Query())->from('{{%kody_snippets}}')->where(['id' => $snippet->id])->exists() === false;
 });
 
-check('the entry is gone', function() use ($entry) {
+check('the entry is gone', function() use ($entry, &$kodyEditor) {
     if ($entry?->id) {
         Craft::$app->getElements()->deleteElement($entry, true);
+
+        if ($kodyEditor !== null) {
+            Craft::$app->getElements()->deleteElement($kodyEditor, true);
+        }
     }
 
     return $entry === null || Entry::find()->id($entry->id)->status(null)->one() === null;
